@@ -10,15 +10,11 @@
     $con = new mysqli($host, $user, $pwd, $bd) or die ('Impossivel abrir esta base de dados');
     
     function verificaEmail($cone, $var, $tabela){
-        $code = "SELECT * FROM ".$tabela." WHERE Email = '".$var."'";
-        $result = $cone->query($code) or die ("Não foi possivel a inseção de dados");
-        $linhas = $result->num_rows;
-        if($linhas == 0){
-            return true;
-        }
-        else{
-            return false;
-        }
+        $stmt = $cone->prepare("SELECT 1 FROM $tabela WHERE Email = ? LIMIT 1");
+        $stmt->bind_param("s", $var);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        return $result->num_rows === 0;
     }
     function retornaUrgencia($id){
         if($id == 1){

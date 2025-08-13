@@ -4,11 +4,13 @@
         }
         include("../mysql_conection.php");
         if(isset($_POST['login_usersenha'])){
-            $email = mysqli_real_escape_string($con, $_POST['login_useremail']);
-            $senha = mysqli_real_escape_string($con, $_POST["login_usersenha"]);
-            
-            $query= "SELECT * FROM Usuario WHERE Email = '".$email."'";
-            $retorno = $con->query($query) or die ("Não foi possivel a inseção de dados");
+            $email = $_POST['login_useremail'] ?? '';
+            $senha = $_POST['login_usersenha'] ?? '';
+
+            $stmt = $con->prepare("SELECT ID, Nome, Email, Senha, Foto_pessoal FROM Usuario WHERE Email = ?");
+            $stmt->bind_param("s", $email);
+            $stmt->execute();
+            $retorno = $stmt->get_result();
             $rows = $retorno->num_rows;
             if($rows == 1){
                 $al = $retorno->fetch_assoc();
